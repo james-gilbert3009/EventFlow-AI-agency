@@ -3,3 +3,6 @@ preview.html
 __pycache__/
 passwords
 
+set_env.ps1
+secrets.toml.example
+.streamlit/secrets.toml

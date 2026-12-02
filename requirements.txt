@@ -1,2 +1,6 @@
 gspread>=6.0
 google-auth>=2.0
+requests>=2.31
+tzdata
+streamlit>=1.37
+pandas

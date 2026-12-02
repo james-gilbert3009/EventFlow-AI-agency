@@ -8,14 +8,11 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import ledger
 
-COLORS = {"Completed": "#1a7f37", "In Progress": "#9a6700", "Blocked": "#cf222e", "Queued": "#57606a"}
+COLORS = {"Completed": "#1a7f37", "In Progress": "#9a6700", "Blocked": "#cf222e", "Queued": "#57606a", "Scheduled": "#7a5200"}
 
 
 def parse(s):
-    try:
-        return dt.datetime.strptime(str(s), ledger.FMT)
-    except ValueError:
-        return None
+    return ledger.parse_dt(s)
 
 
 def table(headers, rows):
@@ -37,7 +34,9 @@ def build_html(rows, now):
     by = lambda s: [r for r in rows if r["Status"] == s]
     completed_today = [r for r in by("Completed")
                        if (parse(r["Completion Time"]) or dt.datetime.min).date() == today]
-    in_prog, blocked, queued = by("In Progress"), by("Blocked"), by("Queued")
+    in_prog, blocked = by("In Progress"), by("Blocked")
+    scheduled = [r for r in by("Queued") if ledger.is_waiting(r, now)]
+    queued = [r for r in by("Queued") if not ledger.is_waiting(r, now)]
 
     def basic(r):
         link = str(r.get("Output / Result Link", ""))
@@ -61,9 +60,12 @@ def build_html(rows, now):
         rate = f"{round(100 * len(done) / total)}%" if total else "-"
         kpi_rows.append([escape(a), str(len(done_t)), str(sum(r["Status"] == "In Progress" for r in mine)),
                          str(sum(r["Status"] == "Blocked" for r in mine)),
-                         str(sum(r["Status"] == "Queued" for r in mine)), avg, rate])
+                         str(sum(r["Status"] == "Queued" and not ledger.is_waiting(r, now) for r in mine)),
+                         str(sum(ledger.is_waiting(r, now) for r in mine)), avg, rate])
 
     blocked_rows = [basic(r)[:4] + [escape(str(r.get("Notes") or "No reason logged"))] for r in blocked]
+
+    sched_rows = [basic(r)[:4] + [escape(ledger.parse_dt(r.get("Start After")).strftime("%a %d %b, %H:%M"))] for r in scheduled]
 
     h = lambda t: f'<h3 style="margin:22px 0 6px">{t}</h3>'
     return f"""<div style="font-family:Arial,sans-serif;max-width:760px;color:#1f2328">
@@ -73,11 +75,13 @@ def build_html(rows, now):
 {badge(f'{len(completed_today)} completed today', 'Completed')} &nbsp;|&nbsp;
 {badge(f'{len(in_prog)} in progress', 'In Progress')} &nbsp;|&nbsp;
 {badge(f'{len(blocked)} blocked', 'Blocked')} &nbsp;|&nbsp;
-{badge(f'{len(queued)} queued', 'Queued')}</p>
+{badge(f'{len(queued)} queued', 'Queued')} &nbsp;|&nbsp;
+{badge(f'{len(scheduled)} scheduled', 'Scheduled')}</p>
 {h('Completed today')}{table(['ID','Employee','Task','Priority','Output'], [basic(r) for r in completed_today])}
 {h('In progress')}{table(['ID','Employee','Task','Priority','Output'], [basic(r) for r in in_prog])}
+{h('Scheduled (waiting for their start time)')}{table(['ID','Employee','Task','Priority','Starts'], sched_rows)}
 {h('Blocked (needs attention)')}{table(['ID','Employee','Task','Priority','Reason'], blocked_rows)}
-{h('Employee KPIs')}{table(['Employee','Done today','In progress','Blocked','Queued','Avg completion','Completion rate'], kpi_rows)}
+{h('Employee KPIs')}{table(['Employee','Done today','In progress','Blocked','Queued','Scheduled','Avg completion','Completion rate'], kpi_rows)}
 <p style="color:#57606a;font-size:12px;margin-top:20px">Sent automatically by the Project Manager. Source: live Google Sheet ledger.</p>
 </div>"""
 

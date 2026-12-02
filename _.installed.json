@@ -1,0 +1,175 @@
+{
+  "schema": "eventflow-agency/1",
+  "agency": "EventFlow AI",
+  "generated": "2026-12-02",
+  "boss": "Boss",
+  "llm": {
+    "provider": "gemini",
+    "wrapper": "llm.py",
+    "env": [
+      "LLM_API_KEY",
+      "LLM_MODEL"
+    ]
+  },
+  "ledger": {
+    "tab": "Ledger",
+    "outputs_tab": "Outputs",
+    "columns": [
+      "Task ID",
+      "Timestamp",
+      "Assigned By",
+      "Agent Name",
+      "Task Description",
+      "Priority",
+      "Status",
+      "Output / Result Link",
+      "Completion Time",
+      "Title",
+      "Deadline",
+      "Notes",
+      "Start After"
+    ],
+    "statuses": [
+      "Queued",
+      "In Progress",
+      "Blocked",
+      "Completed"
+    ],
+    "priorities": [
+      "Low",
+      "Medium",
+      "High",
+      "Urgent"
+    ]
+  },
+  "employees": [
+    {
+      "id": 1,
+      "name": "Project Manager",
+      "title": "Chief of Staff",
+      "responsibilities": "Audits all employees, breaks goals into tasks, assigns and tracks them, updates the ledger, emails the daily bulletin, answers the Boss in chat.",
+      "inputs": "Goals and tasks from the Boss; status updates from all employees.",
+      "outputs": "Task plans, status summaries, daily bulletin.",
+      "tools": "Google Sheets ledger, Gmail, LLM",
+      "kpis": [
+        "Tasks on time %",
+        "Blocked tasks resolved",
+        "Daily bulletins sent"
+      ],
+      "reports_to": "Boss",
+      "hands_off_to": "All employees"
+    },
+    {
+      "id": 2,
+      "name": "Client Intake Agent",
+      "title": "Client Brief Analyst",
+      "responsibilities": "Parses client briefs into structured requirements and drafts proposals.",
+      "inputs": "Raw client brief or enquiry, from the Project Manager.",
+      "outputs": "Structured brief (date, guests, budget, goals, constraints) and a draft proposal.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Briefs processed per day",
+        "Proposals drafted"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Event Concept Planner"
+    },
+    {
+      "id": 3,
+      "name": "Event Concept Planner",
+      "title": "Concept & Run-of-Show Designer",
+      "responsibilities": "Designs event themes, agendas and run-of-show schedules.",
+      "inputs": "Structured brief from Client Intake Agent.",
+      "outputs": "Event concept, agenda, minute-by-minute run-of-show.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Event plans delivered",
+        "Plans approved first time %"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Venue Scout"
+    },
+    {
+      "id": 4,
+      "name": "Venue Scout",
+      "title": "Venue Researcher",
+      "responsibilities": "Defines venue criteria and produces shortlist frameworks to verify.",
+      "inputs": "Event concept, guest count and budget.",
+      "outputs": "Venue criteria checklist and shortlist template with candidate types.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Venue shortlists delivered",
+        "Criteria matched %"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Vendor Coordinator"
+    },
+    {
+      "id": 5,
+      "name": "Vendor Coordinator",
+      "title": "Vendor & Supplier Manager",
+      "responsibilities": "Identifies needed vendor categories and drafts quote requests.",
+      "inputs": "Event concept and venue criteria.",
+      "outputs": "Vendor category list and ready-to-send quote request emails.",
+      "tools": "LLM, Gmail drafts",
+      "kpis": [
+        "Quote requests drafted",
+        "Vendor categories covered"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Budget Analyst"
+    },
+    {
+      "id": 6,
+      "name": "Budget Analyst",
+      "title": "Budget & Cost Controller",
+      "responsibilities": "Builds event budgets and flags overspend risks.",
+      "inputs": "Client budget, concept, vendor categories.",
+      "outputs": "Budget table with clearly labelled estimates, contingency, and risk flags.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Budgets delivered",
+        "Budget variance %"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Promotions Writer"
+    },
+    {
+      "id": 7,
+      "name": "Promotions Writer",
+      "title": "Event Marketing Copywriter",
+      "responsibilities": "Writes invitations, social posts and promotional emails.",
+      "inputs": "Event concept, date, audience.",
+      "outputs": "Invitations, social posts (with platform), email copy.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Posts created per day",
+        "Invitations drafted"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Feedback & Reporting Agent"
+    },
+    {
+      "id": 8,
+      "name": "Feedback & Reporting Agent",
+      "title": "Post-Event Analyst",
+      "responsibilities": "Creates post-event surveys and summary reports.",
+      "inputs": "Event details and attendee feedback.",
+      "outputs": "Survey questions, feedback summary, lessons learned.",
+      "tools": "LLM, Google Sheets",
+      "kpis": [
+        "Reports delivered",
+        "Survey questions drafted"
+      ],
+      "reports_to": "Project Manager",
+      "hands_off_to": "Boss"
+    }
+  ],
+  "bridges": {
+    "sheets": "ledger.py",
+    "email": "daily_report.py",
+    "worker": "worker.py",
+    "dashboard": "app.py + ui.py",
+    "chat": "chat.py"
+  }
+}
